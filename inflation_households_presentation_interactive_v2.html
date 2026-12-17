@@ -2129,16 +2129,23 @@
         : '<strong>Connect to presentation</strong><span id="device-sync-status">Starting…</span><label for="device-sync-code-input">Code shown on the board</label><form id="device-sync-form"><input id="device-sync-code-input" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enter board code"><button type="submit">Connect</button></form>';
     document.body.appendChild(panel);
     const style = document.createElement('style');
-    style.textContent = '#device-sync-panel{position:fixed;top:1rem;right:1rem;z-index:2000;display:flex;flex-direction:column;gap:.45rem;width:min(19rem,calc(100vw - 2rem));padding:.8rem .9rem;border:1px solid rgba(251,191,36,.38);border-radius:1rem;background:rgba(15,23,42,.94);color:#f8fafc;font:500 .78rem/1.35 system-ui,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.28);backdrop-filter:blur(12px)}#device-sync-panel strong{font-size:.84rem;color:#fbbf24}#device-sync-panel span{color:#cbd5e1}#device-sync-panel label{margin-top:.15rem;color:#94a3b8;font-size:.68rem}#device-sync-code{display:block;padding:.48rem .6rem;border-radius:.55rem;background:#020617;color:#fff;font:800 1.05rem/1.2 ui-monospace,monospace;letter-spacing:.13em;overflow-wrap:anywhere}#device-sync-form{display:flex;gap:.4rem}#device-sync-code-input{min-width:0;flex:1;padding:.55rem .6rem;border:1px solid #475569;border-radius:.55rem;background:#020617;color:#fff;font:600 .8rem system-ui,sans-serif}#device-sync-form button{padding:.55rem .72rem;border:0;border-radius:.55rem;background:#fbbf24;color:#1e293b;font:800 .76rem system-ui,sans-serif}#device-sync-panel[data-connected="true"] #device-sync-status{color:#86efac}body.sync-board-mode #simulator-toggle,body.sync-board-mode #simulator-controls-panel{display:none!important}@media(max-width:700px){#device-sync-panel{top:.55rem;right:.55rem;width:min(17rem,calc(100vw - 1.1rem));padding:.65rem .72rem}}';
+    style.textContent = '#device-sync-panel{position:fixed;top:1rem;right:1rem;z-index:2000;display:flex;flex-direction:column;gap:.45rem;width:min(19rem,calc(100vw - 2rem));padding:.8rem .9rem;border:1px solid rgba(251,191,36,.38);border-radius:1rem;background:rgba(15,23,42,.94);color:#f8fafc;font:500 .78rem/1.35 system-ui,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.28);backdrop-filter:blur(12px);transition:opacity .35s ease,transform .35s ease,visibility .35s ease}#device-sync-panel.sync-panel-dismissed{opacity:0;visibility:hidden;transform:translateY(-.5rem);pointer-events:none}#device-sync-panel strong{font-size:.84rem;color:#fbbf24}#device-sync-panel span{color:#cbd5e1}#device-sync-panel label{margin-top:.15rem;color:#94a3b8;font-size:.68rem}#device-sync-code{display:block;padding:.48rem .6rem;border-radius:.55rem;background:#020617;color:#fff;font:800 1.05rem/1.2 ui-monospace,monospace;letter-spacing:.13em;overflow-wrap:anywhere}#device-sync-form{display:flex;gap:.4rem}#device-sync-code-input{min-width:0;flex:1;padding:.55rem .6rem;border:1px solid #475569;border-radius:.55rem;background:#020617;color:#fff;font:600 .8rem system-ui,sans-serif}#device-sync-form button{padding:.55rem .72rem;border:0;border-radius:.55rem;background:#fbbf24;color:#1e293b;font:800 .76rem system-ui,sans-serif}#device-sync-panel[data-connected="true"] #device-sync-status{color:#86efac}body.sync-board-mode #simulator-toggle,body.sync-board-mode #simulator-controls-panel{display:none!important}@media(max-width:700px){#device-sync-panel{top:.55rem;right:.55rem;width:min(17rem,calc(100vw - 1.1rem));padding:.65rem .72rem}}';
     document.head.appendChild(style);
     if (role === 'board') document.body.classList.add('sync-board-mode');
 
     const status = document.getElementById('device-sync-status');
     const codeDisplay = document.getElementById('device-sync-code');
     const codeInput = document.getElementById('device-sync-code-input');
+    let panelDismissTimer = null;
     function setStatus(message, connected) {
+        window.clearTimeout(panelDismissTimer);
         status.textContent = message;
         panel.dataset.connected = String(Boolean(connected));
+        if (connected) {
+            panelDismissTimer = window.setTimeout(function () { panel.classList.add('sync-panel-dismissed'); }, 1200);
+        } else {
+            panel.classList.remove('sync-panel-dismissed');
+        }
     }
     function currentPersona() {
         const active = ['grandparents', 'student', 'family'].find(function (name) {
