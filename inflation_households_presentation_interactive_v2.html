@@ -1306,10 +1306,15 @@
             const weightedRate = Object.entries(cfg.weights).reduce((sum, [category, weight]) => sum + weight * prices[category], 0);
             const defaults = { groceries: 8.5, housing: 2.9, healthcare: 2.1, transit: 5.8, phone: 3.2 };
             const atDeckDefaults = Object.entries(defaults).every(([category, value]) => Math.abs(prices[category] - value) < 0.001);
-            const displayedRate = atDeckDefaults ? cfg.deckRate : weightedRate;
+            const displayedRate = weightedRate;
 
             const resEl = document.getElementById('personal-inflation-result');
             if (resEl) resEl.textContent = `+${displayedRate.toFixed(1)}%`;
+            ['grandparents', 'family', 'student'].forEach((persona, index) => {
+                const rate = Object.entries(personaWeights[persona].weights).reduce((sum, [category, weight]) => sum + weight * prices[category], 0);
+                const value = document.getElementById(`household-rate-${index}`)?.firstElementChild;
+                if (value) value.textContent = `${rate.toFixed(1)}%`;
+            });
         }
 
         function resetBasketDefaults() {
